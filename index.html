@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Revive Agriscience - Sales Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Theme variables */
+        :root {
+            --bg-body: #f0fdf4;
+            --bg-card: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --border: #d1d5db;
+            --table-header: #eef2ff;
+            --input-bg: #ffffff;
+            --accent: #059669;
+            --accent-hover: #047857;
+            --row-even: #f8fafc;
+            --row-odd: #ffffff;
+            --due-positive: #16a34a;
+            --due-negative: #dc2626;
+        }
+        body.dark {
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --border: #334155;
+            --table-header: #1e293b;
+            --input-bg: #0f172a;
+            --accent: #10b981;
+            --accent-hover: #34d399;
+            --row-even: #1e293b;
+            --row-odd: #111827;
+            --due-positive: #4ade80;
+            --due-negative: #f87171;
+        }
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            transition: background-color 0.3s, color 0.2s;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            overflow-x: hidden;
+        }
+        .card {
+            background-color: var(--bg-card);
+            border-color: var(--border);
+        }
+        .border-custom { border-color: var(--border); }
+        .text-secondary { color: var(--text-secondary); }
+        .btn-primary { background-color: var(--accent); }
+        .btn-primary:hover { background-color: var(--accent-hover); }
+        input, select, .quantity-input {
+            background-color: var(--input-bg);
+            color: var(--text-primary);
+            border-color: var(--border);
+        }
+        /* Product list mobile */
+        .product-list-container {
+            max-height: 55vh;
+            overflow-y: auto;
+            border-radius: 1rem;
+        }
+        .product-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+        .product-row-flex {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .product-name { font-weight: 600; flex: 2; font-size: 0.95rem; }
+        .product-pack { font-size: 0.8rem; color: var(--text-secondary); }
+        .product-price { font-weight: 500; color: var(--accent); }
+        .quantity-input { width: 80px; text-align: center; padding: 0.25rem; border-radius: 0.5rem; }
+        /* Improved tables */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+        }
+        .data-table th {
+            background-color: var(--table-header);
+            padding: 12px 10px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid var(--border);
+        }
+        .data-table td {
+            padding: 10px 8px;
+            border-bottom: 1px solid var(--border);
+        }
+        .data-table tr:nth-child(even) {
+            background-color: var(--row-even);
+        }
+        .data-table tr:nth-child(odd) {
+            background-color: var(--row-odd);
+        }
+        .badge-paid {
+            background-color: #dcfce7;
+            color: #15803d;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            display: inline-block;
+        }
+        body.dark .badge-paid {
+            background-color: #14532d;
+            color: #86efac;
+        }
+        .badge-partial {
+            background-color: #fed7aa;
+            color: #9a3412;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            display: inline-block;
+        }
+        body.dark .badge-partial {
+            background-color: #7c2d12;
+            color: #fdba74;
+        }
+        /* Ledger table */
+        .ledger-table {
+            width: 100%;
+            border-collapse: collapse;
+            border-radius: 0.75rem;
+            overflow: hidden;
+        }
+        .ledger-table th {
+            background-color: var(--table-header);
+            padding: 12px 8px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid var(--border);
+        }
+        .ledger-table td {
+            padding: 10px 8px;
+            border-bottom: 1px solid var(--border);
+        }
+        .ledger-table tr:nth-child(even) { background-color: var(--row-even); }
+        .ledger-table tr:nth-child(odd) { background-color: var(--row-odd); }
+        .current-due-row {
+            background-color: var(--accent) !important;
+            color: white;
+            font-weight: bold;
+        }
+        .negative-due { color: var(--due-negative); font-weight: 500; }
+        .positive-due { color: var(--due-positive); font-weight: 500; }
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: var(--border); }
+        ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 10px; }
+        @media (max-width: 640px) {
+            .data-table th, .data-table td { padding: 8px 4px; }
+            .badge-paid, .badge-partial { font-size: 0.7rem; padding: 2px 6px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="max-w-7xl mx-auto px-3 py-4 md:px-6" style="overflow-x: hidden;">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-5 gap-3 no-print">
+        <div>
+            <h1 class="text-2xl font-bold flex items-center gap-2" style="color: var(--accent);">
+                <i class="fas fa-leaf"></i> Revive Agriscience
+            </h1>
+            <p class="text-sm text-secondary">✔ Smart billing – clean tables, no side scroll</p>
+        </div>
+        <div class="flex gap-2 items-center">
+            <button id="themeToggle" class="p-2 rounded-full w-10 h-10 flex items-center justify-center shadow" style="background-color: var(--bg-card); border: 1px solid var(--border);">
+                <i id="themeIcon" class="fas fa-moon" style="color: var(--text-primary);"></i>
+            </button>
+            <button onclick="window.print()" class="px-3 py-1 rounded-lg text-sm" style="background-color: var(--bg-card); border: 1px solid var(--border); color: var(--text-primary);"><i class="fas fa-print"></i> Print</button>
+            <button onclick="resetAllData()" class="px-3 py-1 rounded-lg text-sm" style="background-color: #fee2e2; color: #b91c1c; border: none;"><i class="fas fa-database"></i> Reset</button>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex flex-wrap gap-2 border-b border-custom pb-2 mb-5 no-print overflow-x-auto">
+        <button onclick="showTab('pos')" id="tab-pos" class="tab-btn px-4 py-2 rounded-t-lg flex items-center gap-1 bg-green-600 text-white"><i class="fas fa-cash-register"></i><span class="hidden sm:inline"> Sell</span></button>
+        <button onclick="showTab('dashboard')" id="tab-dashboard" class="tab-btn px-4 py-2 rounded-t-lg flex items-center gap-1 bg-gray-200 dark:bg-gray-700"><i class="fas fa-chart-line"></i><span class="hidden sm:inline"> Dashboard</span></button>
+        <button onclick="showTab('customers')" id="tab-customers" class="tab-btn px-4 py-2 rounded-t-lg flex items-center gap-1 bg-gray-200 dark:bg-gray-700"><i class="fas fa-users"></i><span class="hidden sm:inline"> Customers</span></button>
+        <button onclick="showTab('payments')" id="tab-payments" class="tab-btn px-4 py-2 rounded-t-lg flex items-center gap-1 bg-gray-200 dark:bg-gray-700"><i class="fas fa-money-bill-wave"></i><span class="hidden sm:inline"> Payments</span></button>
+        <button onclick="showTab('monthly')" id="tab-monthly" class="tab-btn px-4 py-2 rounded-t-lg flex items-center gap-1 bg-gray-200 dark:bg-gray-700"><i class="fas fa-calendar"></i><span class="hidden sm:inline"> Monthly Report</span></button>
+        <button onclick="showTab('ledger')" id="tab-ledger" class="tab-btn px-4 py-2 rounded-t-lg flex items-center gap-1 bg-gray-200 dark:bg-gray-700"><i class="fas fa-book"></i><span class="hidden sm:inline"> Ledger</span></button>
+    </div>
+
+    <!-- Sell Tab (same as before but with product list) -->
+    <div id="pos-content" class="tab-content">
+        <div class="card rounded-2xl shadow-md p-4 border border-custom">
+            <h2 class="text-xl font-bold mb-4"><i class="fas fa-check-double text-green-600"></i> Select Products & Quantity</h2>
+            <div class="grid md:grid-cols-2 gap-4 mb-6">
+                <div>
+                    <label class="block text-sm font-medium">Select Customer *</label>
+                    <select id="sale-customer" class="w-full border rounded-lg p-2 mt-1"></select>
+                    <button onclick="openNewCustomerModal()" class="text-blue-600 dark:text-blue-400 text-sm mt-1"><i class="fas fa-user-plus"></i> Add New Customer</button>
+                    <div id="customer-due-display" class="text-xs mt-1 font-medium"></div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium">Sale Date</label>
+                    <input type="date" id="sale-date" class="w-full border rounded-lg p-2 mt-1">
+                </div>
+            </div>
+            <div class="product-list-container mb-4">
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="font-semibold"><i class="fas fa-boxes"></i> Products</h3>
+                    <button onclick="toggleSelectAll()" class="px-3 py-1 rounded-lg text-sm" style="background-color: var(--bg-card); border: 1px solid var(--accent); color: var(--accent);"><i class="fas fa-check-square"></i> Select All</button>
+                </div>
+                <div id="product-list-mobile" class="space-y-3"></div>
+            </div>
+            <div class="border-t border-custom pt-4 mt-2 rounded-lg p-4" style="background-color: var(--bg-card);">
+                <div class="flex justify-between mb-2"><span>Subtotal:</span><span id="subtotal-display" class="text-xl font-bold" style="color: var(--accent);">৳0.00</span></div>
+                <div class="flex justify-between mb-2"><span>Discount (BDT):</span><input type="number" id="discount-amount" value="0" class="w-28 border rounded p-1 text-right"></div>
+                <div class="flex justify-between mb-3 text-lg font-bold border-t pt-2"><span>Total Payable:</span><span id="total-display" class="text-green-700 dark:text-green-400">৳0.00</span></div>
+                <div class="flex justify-between mb-3"><span>Paid Now (BDT):</span><input type="number" id="paid-now" value="0" class="w-32 border rounded p-1 text-right"></div>
+                <button onclick="saveSaleFromCheckboxes()" class="w-full btn-primary text-white py-2 rounded-lg font-semibold"><i class="fas fa-save"></i> Save Sale</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Tab with clean table -->
+    <div id="dashboard-content" class="tab-content hidden">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div class="card p-5 rounded-2xl shadow border-l-8 border-green-500"><p class="text-secondary">This Month's Sales</p><p class="text-3xl font-bold text-green-700 dark:text-green-400" id="month-sales-amount">৳0</p></div>
+            <div class="card p-5 rounded-2xl shadow border-l-8 border-orange-500"><p class="text-secondary">Total Outstanding</p><p class="text-3xl font-bold text-orange-600 dark:text-orange-400" id="total-outstanding">৳0</p></div>
+            <div class="card p-5 rounded-2xl shadow border-l-8 border-blue-500"><p class="text-secondary">Total Customers</p><p class="text-3xl font-bold text-blue-600 dark:text-blue-400" id="total-customers">0</p></div>
+        </div>
+        <div class="card rounded-2xl shadow p-4">
+            <h3 class="font-semibold mb-3">Recent Sales</h3>
+            <div class="overflow-x-auto">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Date</th><th>Customer</th><th>Amount (BDT)</th><th>Status</th></tr>
+                    </thead>
+                    <tbody id="recent-sales-table"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customers Tab -->
+    <div id="customers-content" class="tab-content hidden">
+        <div class="card rounded-2xl shadow p-5">
+            <div class="flex justify-between items-center mb-3"><h2 class="text-xl font-bold">Customer List</h2><button onclick="openNewCustomerModal()" class="btn-primary text-white px-4 py-2 rounded">New</button></div>
+            <div class="overflow-x-auto">
+                <table class="data-table">
+                    <thead><tr><th>Name</th><th>Phone</th><th>Due (BDT)</th><th>Action</th></tr></thead>
+                    <tbody id="customers-table"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payments Tab -->
+    <div id="payments-content" class="tab-content hidden">
+        <div class="card rounded-2xl shadow p-5">
+            <h2 class="text-xl font-bold mb-3">Record Payment</h2>
+            <div class="grid md:grid-cols-2 gap-3">
+                <select id="payment-customer" class="border p-2 rounded"></select>
+                <input type="number" id="payment-amount" placeholder="Amount" class="border p-2 rounded">
+                <input type="date" id="payment-date" class="border p-2 rounded">
+                <input type="text" id="payment-note" placeholder="Note" class="border p-2 rounded">
+            </div>
+            <button onclick="recordPayment()" class="mt-3 btn-primary text-white px-5 py-2 rounded">Submit</button>
+            <hr class="my-4 border-custom">
+            <h3 class="font-semibold mb-2">Payment History</h3>
+            <div class="overflow-x-auto">
+                <table class="data-table">
+                    <thead><tr><th>Date</th><th>Customer</th><th>Amount (BDT)</th></tr></thead>
+                    <tbody id="payments-history-table"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Monthly Report Tab -->
+    <div id="monthly-content" class="tab-content hidden">
+        <div class="card rounded-2xl shadow p-5">
+            <h2 class="text-xl font-bold mb-3">Monthly Sales Report</h2>
+            <div class="flex gap-2 my-3 flex-wrap">
+                <input type="number" id="report-year" value="2026" class="border p-1 rounded w-24">
+                <select id="report-month" class="border p-1 rounded"></select>
+                <button onclick="loadMonthlyReport()" class="btn-primary text-white px-4 py-1 rounded">View</button>
+            </div>
+            <div id="monthly-summary"></div>
+            <canvas id="monthly-chart" width="400" height="200" class="mt-3"></canvas>
+        </div>
+    </div>
+
+    <!-- Ledger Tab -->
+    <div id="ledger-content" class="tab-content hidden">
+        <div class="card rounded-2xl shadow p-5">
+            <h2 class="text-xl font-bold mb-3">Customer Ledger</h2>
+            <select id="ledger-customer" class="border p-2 w-full my-2 rounded"></select>
+            <button onclick="showLedger()" class="btn-primary text-white px-4 py-1 rounded mb-4">Show Ledger</button>
+            <div id="ledger-details" class="mt-2 overflow-x-auto"></div>
+        </div>
+    </div>
+
+    <!-- New Customer Modal -->
+    <div id="customerModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+        <div class="card rounded-xl p-6 w-full max-w-sm">
+            <h3 class="text-lg font-bold mb-3">Add New Customer</h3>
+            <input type="text" id="new-cust-name" placeholder="Name *" class="w-full border p-2 my-2 rounded">
+            <input type="text" id="new-cust-phone" placeholder="Mobile" class="w-full border p-2 my-2 rounded">
+            <input type="text" id="new-cust-address" placeholder="Address" class="w-full border p-2 my-2 rounded">
+            <div class="flex gap-2 mt-3">
+                <button onclick="addNewCustomer()" class="btn-primary text-white px-4 py-2 rounded">Save</button>
+                <button onclick="closeModal()" class="bg-gray-300 dark:bg-gray-700 px-4 py-2 rounded">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // Product data (20 items)
+    const products = [
+        { id:"p1", name:"রিভাইভ এফিসাইল", pack:"১০০ মিলি", price:65 }, { id:"p2", name:"রিভাইভ এফিসাইল", pack:"১০০০ মিলি", price:420 },
+        { id:"p3", name:"রিভাইভ এফিসাইল", pack:"৫০০০ মিলি", price:1550 }, { id:"p4", name:"মার্স-মি", pack:"১০০ মিলি", price:205 },
+        { id:"p5", name:"মার্স-মি", pack:"৫০০ মিলি", price:870 }, { id:"p6", name:"ভিরোলিটা", pack:"১০০ মিলি", price:170 },
+        { id:"p7", name:"ভিরোলিটা", pack:"৫০০ মিলি", price:715 }, { id:"p8", name:"ভিরিকা এফেক্ট", pack:"১০০ মিলি", price:245 },
+        { id:"p9", name:"ভিরিকা এফেক্ট", pack:"৫০০ মিলি", price:910 }, { id:"p10", name:"ভেরসন", pack:"১০০ মিলি", price:210 },
+        { id:"p11", name:"ভেরসন", pack:"৫০০ মিলি", price:720 }, { id:"p12", name:"ফ্যাক্টোম্যাক্স", pack:"১ কেজি", price:680 },
+        { id:"p13", name:"ভিরিসেপ", pack:"৫০০ মিলি", price:1860 }, { id:"p14", name:"ভিলকেম্যাক্স", pack:"১০০ মিলি", price:970 },
+        { id:"p15", name:"পপ-কর্ন ১০", pack:"১ পপস/১৫ মিলি", price:55 }, { id:"p16", name:"পপওয়ার্ক্যাল পাউডার", pack:"১ পিস", price:450 },
+        { id:"p17", name:"পপওয়ার্ক্যাল পাউডার", pack:"৫ পিস", price:1600 }, { id:"p18", name:"ভিটামিন", pack:"১০০ মিলি", price:170 },
+        { id:"p19", name:"ভিটামিন", pack:"৫০০ মিলি", price:620 }, { id:"p20", name:"মাস্ক-মি", pack:"১০০ গ্রাম", price:350 }
+    ];
+
+    let customers = [];
+    let sales = [];
+    let payments = [];
+
+    // Helper functions
+    function getOutstanding(customerId) {
+        let totalSale = sales.filter(s=>s.customerId===customerId).reduce((a,b)=>a+b.totalAmount,0);
+        let totalPaid = payments.filter(p=>p.customerId===customerId).reduce((a,b)=>a+b.amount,0);
+        return totalSale - totalPaid;
+    }
+
+    // Payment validation
+    function recordPayment() {
+        let customerId = document.getElementById('payment-customer').value;
+        let amount = parseFloat(document.getElementById('payment-amount').value);
+        let date = document.getElementById('payment-date').value || new Date().toISOString().split('T')[0];
+        let note = document.getElementById('payment-note').value;
+        if(!customerId) { alert("Select a customer"); return; }
+        if(isNaN(amount) || amount <= 0) { alert("Enter a valid positive amount"); return; }
+        let due = getOutstanding(customerId);
+        if(due <= 0) {
+            alert(`This customer has no due (Current due: ৳${due.toFixed(2)}). Cannot accept payment.`);
+            return;
+        }
+        if(amount > due) {
+            alert(`Payment amount (${amount}) exceeds current due (${due.toFixed(2)}). Maximum allowed: ৳${due.toFixed(2)}`);
+            return;
+        }
+        payments.push({ id: Date.now().toString(), saleId: null, customerId, amount, date, note });
+        saveAll();
+        renderAll();
+        alert("Payment recorded successfully");
+        document.getElementById('payment-amount').value = '';
+    }
+
+    // Save sale
+    function saveSaleFromCheckboxes() {
+        const customerId = document.getElementById('sale-customer').value;
+        if (!customerId) { alert("Please select a customer"); return; }
+        const date = document.getElementById('sale-date').value || new Date().toISOString().split('T')[0];
+        const discount = parseFloat(document.getElementById('discount-amount').value) || 0;
+        let paidNow = parseFloat(document.getElementById('paid-now').value) || 0;
+        const items = [];
+        const cards = document.querySelectorAll('#product-list-mobile .product-card');
+        for(let card of cards) {
+            const chk = card.querySelector('.product-checkbox');
+            if(chk && chk.checked) {
+                const productId = card.getAttribute('data-product-id');
+                const qtyInput = card.querySelector('.quantity-input');
+                let qty = parseFloat(qtyInput.value);
+                if(isNaN(qty)) qty = 0;
+                if(qty <= 0) continue;
+                const priceSpan = card.querySelector('.product-price');
+                const price = parseFloat(priceSpan.innerText.replace('৳',''));
+                items.push({ productId, quantity: qty, unitPrice: price, total: qty * price });
+            }
+        }
+        if(items.length === 0) { alert("Select at least one product with quantity > 0"); return; }
+        const subtotal = items.reduce((s,i)=>s+i.total,0);
+        const totalAmount = subtotal - discount;
+        if(totalAmount < 0) { alert("Discount cannot be more than subtotal"); return; }
+        if(paidNow > totalAmount) {
+            alert(`Paid amount (${paidNow}) exceeds total payable (${totalAmount}). Adjusting paid to ${totalAmount}.`);
+            paidNow = totalAmount;
+            document.getElementById('paid-now').value = paidNow;
+        }
+        const saleId = Date.now().toString();
+        sales.push({ id: saleId, customerId, date, items, subtotal, discount, totalAmount });
+        if(paidNow > 0) {
+            payments.push({ id: Date.now()+"p", saleId, customerId, amount: paidNow, date, note: "Paid at sale" });
+        }
+        saveAll();
+        alert("Sale saved successfully!");
+        // Reset
+        document.querySelectorAll('#product-list-mobile .product-checkbox').forEach(cb => cb.checked = false);
+        document.querySelectorAll('#product-list-mobile .quantity-input').forEach(inp => inp.value = '0');
+        document.getElementById('discount-amount').value = '0';
+        document.getElementById('paid-now').value = '0';
+        document.querySelectorAll('#product-list-mobile .product-checkbox').forEach(cb => {
+            const event = new Event('change');
+            cb.dispatchEvent(event);
+        });
+        renderAll();
+    }
+
+    // Ledger display
+    function showLedger() {
+        const customerId = document.getElementById('ledger-customer').value;
+        if(!customerId) { alert("Please select a customer"); return; }
+        const cust = customers.find(c=>c.id===customerId);
+        if(!cust) return;
+        const custSales = sales.filter(s=>s.customerId===customerId);
+        const custPayments = payments.filter(p=>p.customerId===customerId);
+        let allTransactions = [];
+        custSales.forEach(s=>allTransactions.push({ date:s.date, type:'Sale', amount:s.totalAmount }));
+        custPayments.forEach(p=>allTransactions.push({ date:p.date, type:'Payment', amount:p.amount }));
+        allTransactions.sort((a,b)=>new Date(a.date) - new Date(b.date));
+        let running = 0;
+        let html = `<div class="overflow-x-auto"><table class="ledger-table"><thead><tr><th>Date</th><th>Transaction</th><th>Amount (BDT)</th><th>Running Due (BDT)</th></tr></thead><tbody>`;
+        allTransactions.forEach(t => {
+            if(t.type === 'Sale') running += t.amount;
+            else running -= t.amount;
+            const dueClass = (running < 0) ? 'negative-due' : (running > 0 ? 'positive-due' : '');
+            html += `<tr><td>${new Date(t.date).toLocaleDateString()}</td><td>${t.type}</td><td>${t.type === 'Payment' ? '-' : ''}৳${t.amount.toFixed(2)}</td><td class="${dueClass}">৳${running.toFixed(2)}</td></tr>`;
+        });
+        html += `</tbody><tfoot><tr class="current-due-row"><td colspan="3"><strong>Current Due</strong></td><td><strong>৳${running.toFixed(2)}</strong></td></tr></tfoot></table></div>`;
+        document.getElementById('ledger-details').innerHTML = html;
+    }
+
+    // Mobile product list generation
+    function renderMobileList() {
+        const container = document.getElementById('product-list-mobile');
+        if(!container) return;
+        container.innerHTML = '';
+        const datalistId = 'qty-mobile';
+        let datalist = document.getElementById(datalistId);
+        if(!datalist) {
+            datalist = document.createElement('datalist');
+            datalist.id = datalistId;
+            document.body.appendChild(datalist);
+            [1,2,3,4,5,6,7,8,9,10,12,15,20,25,30,40,50,100].forEach(q => { let opt=document.createElement('option'); opt.value=q; datalist.appendChild(opt); });
+        }
+        products.forEach(prod => {
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            card.setAttribute('data-product-id', prod.id);
+            const row1 = document.createElement('div'); row1.className = 'product-row-flex';
+            const chk = document.createElement('input'); chk.type='checkbox'; chk.className='product-checkbox';
+            const nameSpan = document.createElement('span'); nameSpan.className='product-name'; nameSpan.innerHTML = `${prod.name} <span class="product-pack">(${prod.pack})</span>`;
+            const priceSpan = document.createElement('span'); priceSpan.className='product-price'; priceSpan.innerText = `৳${prod.price}`;
+            row1.appendChild(chk); row1.appendChild(nameSpan); row1.appendChild(priceSpan);
+            const row2 = document.createElement('div'); row2.className='product-row-flex';
+            const qtyLabel = document.createElement('span'); qtyLabel.innerText='Quantity:'; qtyLabel.className='text-sm text-secondary';
+            const qtyInput = document.createElement('input'); qtyInput.type='text'; qtyInput.inputMode='numeric'; qtyInput.value='0'; qtyInput.setAttribute('list', datalistId); qtyInput.className='quantity-input border rounded p-1 text-center';
+            const totalLabel = document.createElement('span'); totalLabel.innerText='Total:'; totalLabel.className='text-sm text-secondary';
+            const totalSpan = document.createElement('span'); totalSpan.className='product-total'; totalSpan.innerText='৳0';
+            row2.appendChild(qtyLabel); row2.appendChild(qtyInput); row2.appendChild(totalLabel); row2.appendChild(totalSpan);
+            card.appendChild(row1); card.appendChild(row2);
+            container.appendChild(card);
+            function updateRow() {
+                let qty = 0;
+                if(chk.checked) { let raw = qtyInput.value.trim(); if(raw==='') raw='0'; qty = parseFloat(raw); if(isNaN(qty)) qty=0; }
+                else { qtyInput.value='0'; }
+                const total = qty * prod.price;
+                totalSpan.innerText = `৳${total.toFixed(2)}`;
+                updateSubtotalAndTotal();
+            }
+            qtyInput.addEventListener('input', updateRow);
+            chk.addEventListener('change', () => { if(!chk.checked) qtyInput.value='0'; updateRow(); });
+        });
+    }
+
+    function updateSubtotalAndTotal() {
+        let subtotal = 0;
+        const cards = document.querySelectorAll('#product-list-mobile .product-card');
+        cards.forEach(card => {
+            const chk = card.querySelector('.product-checkbox');
+            if(chk && chk.checked) {
+                const qtyInput = card.querySelector('.quantity-input');
+                let qty = parseFloat(qtyInput.value);
+                if(isNaN(qty)) qty = 0;
+                const priceSpan = card.querySelector('.product-price');
+                const price = parseFloat(priceSpan.innerText.replace('৳',''));
+                subtotal += qty * price;
+            }
+        });
+        const discount = parseFloat(document.getElementById('discount-amount').value) || 0;
+        const total = subtotal - discount;
+        document.getElementById('subtotal-display').innerHTML = `৳${subtotal.toFixed(2)}`;
+        document.getElementById('total-display').innerHTML = `৳${total.toFixed(2)}`;
+    }
+
+    function toggleSelectAll() {
+        const checkboxes = document.querySelectorAll('#product-list-mobile .product-checkbox');
+        const anyUnchecked = Array.from(checkboxes).some(cb => !cb.checked);
+        checkboxes.forEach(cb => cb.checked = anyUnchecked);
+        checkboxes.forEach(cb => { const event = new Event('change'); cb.dispatchEvent(event); });
+    }
+
+    // Render all tables
+    function renderAll() {
+        renderCustomerDropdowns();
+        renderCustomersTable();
+        renderRecentSales();
+        renderDashboardStats();
+        renderPaymentsHistory();
+        updateCustomerDueDisplay();
+    }
+
+    function updateCustomerDueDisplay() {
+        const custId = document.getElementById('sale-customer').value;
+        const dueDiv = document.getElementById('customer-due-display');
+        if(custId) {
+            let due = getOutstanding(custId);
+            if(due > 0) dueDiv.innerHTML = `⚠️ Current Due: ৳${due.toFixed(2)}`;
+            else if(due < 0) dueDiv.innerHTML = `✅ Credit balance: ৳${(-due).toFixed(2)} (overpaid)`;
+            else dueDiv.innerHTML = `✅ No due.`;
+        } else dueDiv.innerHTML = '';
+    }
+
+    function renderCustomerDropdowns() {
+        let opts = '<option value="">-- Select Customer --</option>';
+        customers.forEach(c=>opts+=`<option value="${c.id}">${c.name} (${c.phone||''})</option>`);
+        document.getElementById('sale-customer').innerHTML = opts;
+        document.getElementById('payment-customer').innerHTML = opts;
+        document.getElementById('ledger-customer').innerHTML = opts;
+        document.getElementById('sale-customer').addEventListener('change', updateCustomerDueDisplay);
+    }
+
+    function renderCustomersTable() {
+        let tbody = document.querySelector('#customers-table');
+        if(!tbody) return;
+        tbody.innerHTML = '';
+        customers.forEach(c=>{
+            let due = getOutstanding(c.id);
+            tbody.innerHTML += `<tr><td class="p-2">${c.name}</td><td class="p-2">${c.phone||'-'}</td><td class="p-2 font-bold ${due>0?'text-red-600':'text-green-600'}">৳${due.toFixed(2)}</td><td class="p-2"><button onclick="viewLedger('${c.id}')" class="text-blue-600"><i class="fas fa-eye"></i> Ledger</button></td></tr>`;
+        });
+    }
+
+    function renderRecentSales() {
+        let tbody = document.querySelector('#recent-sales-table');
+        if(!tbody) return;
+        tbody.innerHTML = '';
+        [...sales].reverse().slice(0,10).forEach(s=>{
+            let cust = customers.find(c=>c.id===s.customerId);
+            let paid = payments.filter(p=>p.saleId===s.id).reduce((a,b)=>a+b.amount,0);
+            let status = (paid >= s.totalAmount) ? '<span class="badge-paid">Paid</span>' : '<span class="badge-partial">Partial</span>';
+            tbody.innerHTML += `<tr><td class="p-2">${new Date(s.date).toLocaleDateString()}</td><td class="p-2 font-medium">${cust?.name || 'N/A'}</td><td class="p-2">৳${s.totalAmount.toFixed(2)}</td><td class="p-2">${status}</td></tr>`;
+        });
+    }
+
+    function renderDashboardStats() {
+        let now = new Date();
+        let monthSales = sales.filter(s=>new Date(s.date).getMonth()===now.getMonth() && new Date(s.date).getFullYear()===now.getFullYear()).reduce((a,b)=>a+b.totalAmount,0);
+        let totalOut = customers.reduce((a,c)=>a+getOutstanding(c.id),0);
+        document.getElementById('month-sales-amount').innerText = `৳${monthSales.toFixed(2)}`;
+        document.getElementById('total-outstanding').innerText = `৳${totalOut.toFixed(2)}`;
+        document.getElementById('total-customers').innerText = customers.length;
+    }
+
+    function renderPaymentsHistory() {
+        let tbody = document.querySelector('#payments-history-table');
+        if(!tbody) return;
+        tbody.innerHTML = '';
+        payments.slice().reverse().forEach(p=>{
+            let cust = customers.find(c=>c.id===p.customerId);
+            tbody.innerHTML += `<tr><td class="p-2">${new Date(p.date).toLocaleDateString()}</td><td class="p-2">${cust?.name}</td><td class="p-2 text-green-700 dark:text-green-400">৳${p.amount.toFixed(2)}</td></tr>`;
+        });
+    }
+
+    function loadMonthlyReport() {
+        let year = parseInt(document.getElementById('report-year').value);
+        let month = parseInt(document.getElementById('report-month').value);
+        let filtered = sales.filter(s=>{ let d=new Date(s.date); return d.getFullYear()===year && d.getMonth()===month; });
+        let total = filtered.reduce((a,b)=>a+b.totalAmount,0);
+        let html = `<div class="bg-gray-100 dark:bg-gray-800 p-2 rounded mb-3">Total: ৳${total.toFixed(2)} (${filtered.length} sales)</div><div class="overflow-x-auto"><table class="data-table"><thead><tr><th>Date</th><th>Customer</th><th>Amount (BDT)</th></tr></thead><tbody>`;
+        filtered.forEach(s=>{ let cust=customers.find(c=>c.id===s.customerId); html+=`<tr><td>${new Date(s.date).toLocaleDateString()}</td><td>${cust?.name}</td><td>৳${s.totalAmount.toFixed(2)}</td></tr>`; });
+        html+=`</tbody></table></div>`;
+        document.getElementById('monthly-summary').innerHTML = html;
+        let daily = new Array(31).fill(0);
+        filtered.forEach(s=>{ let day=new Date(s.date).getDate(); daily[day-1]+=s.totalAmount; });
+        if(window.myChart) window.myChart.destroy();
+        let ctx = document.getElementById('monthly-chart').getContext('2d');
+        window.myChart = new Chart(ctx, { type:'line', data:{ labels:Array.from({length:31},(_,i)=>i+1), datasets:[{ label:'Daily Sales (BDT)', data:daily, borderColor:'#10b981' }] } });
+    }
+
+    function viewLedger(cid) { showTab('ledger'); document.getElementById('ledger-customer').value=cid; showLedger(); }
+    function openNewCustomerModal() { document.getElementById('customerModal').classList.remove('hidden'); document.getElementById('customerModal').classList.add('flex'); }
+    function closeModal() { document.getElementById('customerModal').classList.add('hidden'); }
+    function addNewCustomer() { let name=document.getElementById('new-cust-name').value.trim(); if(!name){alert("Enter name");return;} let phone=document.getElementById('new-cust-phone').value; let address=document.getElementById('new-cust-address').value; let newId="c"+Date.now(); customers.push({id:newId,name,phone,address}); saveAll(); closeModal(); renderAll(); document.getElementById('new-cust-name').value=''; }
+    function resetAllData() { if(confirm("Reset all data?")){ localStorage.clear(); customers=[{id:"c1",name:"আলমগীর হোসেন",phone:"0171111111",address:"শেরপুর"}]; sales=[]; payments=[]; saveAll(); renderAll(); alert("Reset complete"); } }
+    function saveAll() { localStorage.setItem('revive_customers',JSON.stringify(customers)); localStorage.setItem('revive_sales',JSON.stringify(sales)); localStorage.setItem('revive_payments',JSON.stringify(payments)); }
+    function loadData() { if(localStorage.getItem('revive_customers')) customers=JSON.parse(localStorage.getItem('revive_customers')); if(localStorage.getItem('revive_sales')) sales=JSON.parse(localStorage.getItem('revive_sales')); if(localStorage.getItem('revive_payments')) payments=JSON.parse(localStorage.getItem('revive_payments')); if(!customers.length) customers=[{id:"c1",name:"আলমগীর হোসেন",phone:"0171111111",address:"শেরপুর"}]; saveAll(); renderAll(); }
+    function showTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(el=>el.classList.add('hidden'));
+        document.getElementById(`${tabId}-content`).classList.remove('hidden');
+        document.querySelectorAll('.tab-btn').forEach(btn=>{ btn.classList.remove('bg-green-600','text-white'); btn.classList.add('bg-gray-200','dark:bg-gray-700','text-gray-800','dark:text-gray-200'); });
+        let activeBtn = document.getElementById(`tab-${tabId}`);
+        if(activeBtn){ activeBtn.classList.add('bg-green-600','text-white'); activeBtn.classList.remove('bg-gray-200','dark:bg-gray-700'); }
+        if(tabId==='monthly') loadMonthlyReport();
+        if(tabId==='ledger') renderCustomerDropdowns();
+        if(tabId==='pos') { renderMobileList(); updateSubtotalAndTotal(); updateCustomerDueDisplay(); }
+    }
+
+    // Theme
+    function initTheme() { const saved=localStorage.getItem('theme'); if(saved==='dark'){ document.body.classList.add('dark'); document.getElementById('themeIcon').className='fas fa-sun'; } else { document.body.classList.remove('dark'); document.getElementById('themeIcon').className='fas fa-moon'; } }
+    function toggleTheme() { if(document.body.classList.contains('dark')){ document.body.classList.remove('dark'); localStorage.setItem('theme','light'); document.getElementById('themeIcon').className='fas fa-moon'; } else { document.body.classList.add('dark'); localStorage.setItem('theme','dark'); document.getElementById('themeIcon').className='fas fa-sun'; } }
+    document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+
+    window.onload = () => {
+        initTheme();
+        loadData();
+        document.getElementById('sale-date').valueAsDate = new Date();
+        document.getElementById('payment-date').valueAsDate = new Date();
+        renderMobileList();
+        document.getElementById('discount-amount').addEventListener('input', updateSubtotalAndTotal);
+        document.getElementById('paid-now').addEventListener('input', updateSubtotalAndTotal);
+        showTab('pos');
+        const monthSelect = document.getElementById('report-month');
+        if(monthSelect) monthSelect.innerHTML = ['January','February','March','April','May','June','July','August','September','October','November','December'].map((m,i)=>`<option value="${i}">${m}</option>`).join('');
+    };
+</script>
+</body>
+</html>
